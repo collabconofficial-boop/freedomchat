@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>FreedomChat</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #1e1f22;
+      color: white;
+      display: flex;
+      height: 100vh;
+    }
+
+    .sidebar {
+      width: 200px;
+      background: #2b2d31;
+      padding: 10px;
+    }
+
+    .sidebar h3 {
+      margin-top: 0;
+    }
+
+    .room {
+      padding: 8px;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    .room:hover {
+      background: #404249;
+    }
+
+    .chat-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .messages {
+      flex: 1;
+      padding: 15px;
+      overflow-y: auto;
+    }
+
+    .message {
+      margin-bottom: 10px;
+    }
+
+    .username {
+      font-weight: bold;
+      color: #5865f2;
+    }
+
+    .input-area {
+      display: flex;
+      padding: 10px;
+      background: #2b2d31;
+    }
+
+    .input-area input {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+      outline: none;
+    }
+
+    .input-area button {
+      margin-left: 10px;
+      padding: 10px 15px;
+      background: #5865f2;
+      border: none;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .input-area button:hover {
+      background: #4752c4;
+    }
+  </style>
+</head>
+<body>
+
+<div class="sidebar">
+  <h3>Rooms</h3>
+  <div class="room" onclick="joinRoom('general')"># general</div>
+  <div class="room" onclick="joinRoom('gaming')"># gaming</div>
+  <div class="room" onclick="joinRoom('coding')"># coding</div>
+</div>
+
+<div class="chat-container">
+  <div class="messages" id="messages"></div>
+
+  <div class="input-area">
+    <input id="messageInput" placeholder="Type a message..." />
+    <button onclick="sendMessage()">Send</button>
+  </div>
+</div>
+
+<script>
+  const socket = io();
+  let username = prompt("Enter your username:");
+  let currentRoom = "general";
+
+  function joinRoom(room) {
+    currentRoom = room;
+    document.getElementById("messages").innerHTML = "";
+    socket.emit("joinRoom", room);
+  }
+
+  function sendMessage() {
+    const input = document.getElementById("messageInput");
+    const message = input.value;
+
+    if (message.trim() !== "") {
+      socket.emit("sendMessage", {
+        username: username,
+        message: message,
+        room: currentRoom
+      });
+      input.value = "";
+    }
+  }
+
+  socket.on("receiveMessage", (data) => {
+    if (data.room === currentRoom) {
+      const messages = document.getElementById("messages");
+      const div = document.createElement("div");
+      div.classList.add("message");
+      div.innerHTML = `<span class="username">${data.username}</span>: ${data.message}`;
+      messages.appendChild(div);
+      messages.scrollTop = messages.scrollHeight;
+    }
+  });
+
+  joinRoom("general");
+</script>
+
+</body>
+</html>

@@ -1,0 +1,25 @@
+body {
+    margin: 0;
+    background-color: #0a0f1c; /* dark background fits your logo */
+    font-family: Arial, sans-serif;
+}
+
+#navbar {
+    display: flex;
+    align-items: center;
+    padding: 15px 30px;
+}
+
+.logo {
+    height: 80px;   /* adjust size */
+    width: auto;
+}
+logo {
+    height: 80px;   /* adjust size */
+     width: auto;
+    transition: 0.3s ease;
+}
+
+.logo:hover {
+    filter: drop-shadow(0 0 15px #00bfff);
+}
